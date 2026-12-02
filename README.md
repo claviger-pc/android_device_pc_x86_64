@@ -584,6 +584,19 @@ every CPU policy's `energy_performance_preference` (intel_pstate, amd-pstate) an
 | `saving` | `power` (or `balance_power`) | `low-power` (or `quiet`, `cool`) |
 | `performance` | `performance` | `performance` (or `balanced-performance`) |
 
+On an Intel hybrid CPU the performance cores and the efficient cores get their own EPP (a policy that
+covers only one kind; the kinds come from `/sys/devices/cpu_core/cpus` and `cpu_atom/cpus`, or from
+`cpuN/cpu_capacity` when there are exactly two values; any other policy keeps the value in the table).
+Each pick comes from the policy's `energy_performance_available_preferences`, falling back to the
+table's value. Ideas from the CapivaOS phase 1 policy package shared on Reddit.
+
+| Profile | Performance cores | Efficient cores |
+|---|---|---|
+| `saving` | `power` | `power` |
+| `balanced` on battery | `balance_power` | `power` |
+| `balanced` on AC | `balance_performance` | `balance_power` |
+| `performance` | `performance` | `balance_performance` |
+
 Android's battery saver (`Mode::LOW_POWER`) switches to `saving` and back to the chosen profile. It is
 the only mode the HAL reports as supported, and only when `saving` changes something; boosts and hint
 sessions are unsupported.
@@ -660,8 +673,6 @@ system starts it again) and the taskbar is recreated, so the switch is live afte
 
 Not started, in rough order:
 
-- **Separate EPP for performance and efficient cores** (Intel hybrid CPUs): the profiles write the same
-  `energy_performance_preference` to every policy; `cpu_core` and `cpu_atom` tell the two kinds apart.
 - **Battery temperature and cycle count** in the health HAL (`health/`), for batteries that report them in
   other files.
 - **Panel self refresh state**: i915 reports it only in debugfs, which apps cannot read.

@@ -90,6 +90,7 @@ class Controller {
     std::vector<Profile> profiles_;
     std::vector<std::unique_ptr<ChargeLimiter>> limiters_;
     std::optional<Profile> appliedProfile_;
+    std::optional<bool> appliedOnBattery_;
     std::optional<bool> onBattery_;
     std::string appliedChargeLimit_;
     std::string appliedTurbo_;

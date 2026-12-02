@@ -19,6 +19,8 @@ Profile parseProfile(const std::string& name);
 // machine has neither EPP nor a platform profile.
 std::vector<Profile> availableProfiles();
 
-void applyProfile(Profile profile);
+// On a hybrid CPU the performance cores and the efficient cores get their own EPP, and the balanced
+// profile asks for less on battery.
+void applyProfile(Profile profile, bool onBattery);
 
 }  // namespace pc::power

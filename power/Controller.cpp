@@ -83,9 +83,12 @@ bool Controller::updateCapabilities() {
 bool Controller::updateProfile(bool force) {
     const Profile target =
             lowPower_ ? Profile::kSaving : parseProfile(GetProperty(kProfileProp, ""));
-    if (!force && appliedProfile_ == target) return false;
-    applyProfile(target);
+    // The balanced profile's EPP on a hybrid CPU follows the power source.
+    const bool onBattery = isOnBattery();
+    if (!force && appliedProfile_ == target && appliedOnBattery_ == onBattery) return false;
+    applyProfile(target, onBattery);
     appliedProfile_ = target;
+    appliedOnBattery_ = onBattery;
     return true;
 }
 
