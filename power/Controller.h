@@ -7,6 +7,7 @@
 #include "CpuTuning.h"
 #include "DeviceTuning.h"
 #include "FanCurve.h"
+#include "GpuCap.h"
 #include "PowerLimits.h"
 #include "Profiles.h"
 #include "SavedKnob.h"
@@ -58,6 +59,9 @@ constexpr char kBoostFirmwareProp[] = "vendor.pc.power.pl2_firmware";
 // Only for this HAL: the device knobs hold battery values. It outlives a crash of the HAL, not a
 // reboot, and tells the next run that the values it finds are not the kernel's.
 constexpr char kBatteryTunedProp[] = "vendor.pc.power.battery_tuned";
+// The Intel GPU cap in effect, "card0:i915:75" (percent of the original maximum, 100 is no cap), empty without one.
+// `logcat -s PowerPcGpuCap` has the frequencies written.
+constexpr char kGpuCapProp[] = "vendor.pc.power.gpu_cap";
 
 class Controller {
   public:
@@ -68,6 +72,9 @@ class Controller {
     void update(bool devicesChanged);
 
     void setLowPower(bool enabled);
+
+    // On the HAL's stop: puts back what was changed on the way, the GPU's maximum frequency.
+    void restore();
 
     // Whether battery saver has a profile to switch to on this PC.
     bool canSave();
@@ -83,6 +90,7 @@ class Controller {
     void updateTurbo();
     void updateCStates();
     void updateCpuSavings();
+    void updateGpuCap();
     void updateFanCurve(bool force);
     void updatePowerLimits();
     void publishPowerLimits();
@@ -102,6 +110,7 @@ class Controller {
     std::unique_ptr<PowerLimitControl> powerLimits_;
     DeviceTuning tuning_;
     std::vector<SavedKnob> cpuSavings_;
+    GpuCap gpuCap_;
 };
 
 }  // namespace pc::power

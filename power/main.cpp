@@ -8,18 +8,39 @@
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 
+#include <csignal>
 #include <cstdlib>
 #include <functional>
 #include <memory>
 #include <string>
 #include <thread>
 
+#include <unistd.h>
+
 using aidl::android::hardware::power::impl::pc::Power;
 
+// A stop from init (SIGTERM): the changes that outlive the HAL are put back first.
+void restoreOnStop(pc::power::Controller& controller) {
+    sigset_t stop;
+    sigemptyset(&stop);
+    sigaddset(&stop, SIGTERM);
+    int received = 0;
+    sigwait(&stop, &received);
+    controller.restore();
+    _exit(EXIT_SUCCESS);
+}
+
 int main() {
+    // Blocked before any thread starts, so only the thread above takes it.
+    sigset_t stop;
+    sigemptyset(&stop);
+    sigaddset(&stop, SIGTERM);
+    pthread_sigmask(SIG_BLOCK, &stop, nullptr);
+
     auto controller = std::make_shared<pc::power::Controller>();
     // Before the service shows up, so Settings finds the capability properties already set.
     controller->update(true);
+    std::thread(restoreOnStop, std::ref(*controller)).detach();
     std::thread(pc::power::watchSettings, std::ref(*controller)).detach();
     std::thread(pc::power::watchUevents, std::ref(*controller)).detach();
 

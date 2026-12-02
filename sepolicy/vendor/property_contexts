@@ -9,6 +9,8 @@ vendor.pc.power.charge_limit_fixed u:object_r:vendor_pc_power_prop:s0 exact int
 vendor.pc.power.battery_tuned u:object_r:vendor_pc_power_prop:s0 exact bool
 # Turbo, C-states and fan curves this PC can change (1 or 0), its power limits' range ("min,max" in
 # watts, empty without a control) and the firmware's limits found at boot.
+# The Intel GPU cap in effect ("card0:i915:75", percent of its original maximum frequency).
+vendor.pc.power.gpu_cap u:object_r:vendor_pc_power_prop:s0 exact string
 vendor.pc.power.turbo u:object_r:vendor_pc_power_prop:s0 exact bool
 vendor.pc.power.cstates u:object_r:vendor_pc_power_prop:s0 exact bool
 vendor.pc.power.fan_curve u:object_r:vendor_pc_power_prop:s0 exact bool

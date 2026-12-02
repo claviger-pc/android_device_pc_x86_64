@@ -52,6 +52,7 @@ void Controller::update(bool devicesChanged) {
     updateTurbo();
     updateCStates();
     updateCpuSavings();
+    updateGpuCap();
     updateFanCurve(profileApplied || devicesChanged);
     updatePowerLimits();
 }
@@ -62,7 +63,13 @@ void Controller::setLowPower(bool enabled) {
     lowPower_ = enabled;
     const bool profileApplied = updateProfile(false);
     updateCpuSavings();
+    updateGpuCap();
     updateFanCurve(profileApplied);
+}
+
+void Controller::restore() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    gpuCap_.restore();
 }
 
 bool Controller::canSave() {
@@ -152,6 +159,26 @@ void Controller::updateCpuSavings() {
     const bool saving = appliedProfile_ == Profile::kSaving ||
                         (appliedProfile_ == Profile::kBalanced && isOnBattery());
     for (SavedKnob& knob : cpuSavings_) knob.apply(saving);
+}
+
+namespace {
+
+// Percent of the GPU's own maximum: power saver more on battery than on AC, balanced a little on
+// battery, and the rest as the GPU came.
+int gpuCapPercent(std::optional<Profile> profile, bool onBattery) {
+    if (profile == Profile::kSaving) return onBattery ? 75 : 82;
+    if (profile == Profile::kBalanced && onBattery) return 90;
+    return 100;
+}
+
+}  // namespace
+
+void Controller::updateGpuCap() {
+    const int percent = gpuCapPercent(appliedProfile_, isOnBattery());
+    const std::string state = gpuCap_.apply(percent);
+    // Empty without an Intel GPU: a property cannot be removed, so one never set stays unset.
+    if (state.empty() && GetProperty(kGpuCapProp, "").empty()) return;
+    setIfChanged(kGpuCapProp, state);
 }
 
 void Controller::updateFanCurve(bool force) {

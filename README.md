@@ -614,6 +614,15 @@ every `power_supply` uevent:
 | `/sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost` | `0` in the `saving` profile and the `balanced` profile on battery; the value found at start in the others (never turned on if it was off). Ideas from the CapivaOS phase 1 policy package shared on Reddit |
 | `/sys/devices/system/cpu/cpuidle/intel_c1_demotion` (intel_idle, CPUs that support it) | same as above: `0` while saving, the value found at start otherwise |
 
+**Intel GPU frequency cap**: the profiles cap the GPU's maximum frequency, as a percentage of the value it
+had at start and never below its minimum: `saving` 75% on battery and 82% on AC, `balanced` 90% on
+battery, 100% (the original) otherwise. The GPU is the DRM card whose PCI vendor is `0x8086`, not
+assumed to be `card0`. i915 uses `gt/gtN/rps_max_freq_mhz` (or `gt_max_freq_mhz` beside the card), xe uses
+`tileN/gtN/freq0/max_freq` of the PCI device. The HAL puts the original back when it stops (SIGTERM). To
+check it: `logcat -s PowerPcGpuCap` shows each value written, and `getprop vendor.pc.power.gpu_cap` shows the
+cap in effect (`card0:i915:75`; `100` is no cap). Ideas from the CapivaOS phase 1 policy package shared on
+Reddit.
+
 On AC each knob gets back the value it had before (the kernel's), so a PC that never runs on battery
 is never touched. If the HAL restarts while on battery, AC gets `default`, `on`, `max_performance`,
 `0` and `N` instead (`vendor.pc.power.battery_tuned` tells it). Devices plugged in on battery get the
