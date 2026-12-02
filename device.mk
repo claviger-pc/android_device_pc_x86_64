@@ -261,7 +261,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     PcWayland
 
-# Desktop apps: task manager, diagnostics (also Settings > About hardware rows), text editor, viewer,
+# Desktop apps: task manager, diagnostics (also Settings > About hardware rows), key mapper (keyboard and
+# mouse as touches in games), text editor, viewer,
 # Files (the file manager; DocumentsUI stays the system file picker), the clipboard history behind
 # the status bar's clipboard button, Printers & scanners (driverless printing and eSCL scanning; its
 # print service replaces AOSP's built-in one) and Disks (partitions, mounting, formatting, health,
@@ -271,6 +272,7 @@ PRODUCT_PACKAGES += \
     PcClipboard \
     PcTaskManager \
     PcDiagnostics \
+    PcKeyMapper \
     PcTextEditor \
     PcViewer \
     PcFiles \
