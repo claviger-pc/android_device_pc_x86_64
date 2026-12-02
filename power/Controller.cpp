@@ -16,6 +16,8 @@ namespace {
 using android::base::GetBoolProperty;
 using android::base::GetProperty;
 
+constexpr char kHwpDynamicBoost[] = "/sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost";
+
 void setIfChanged(const char* name, const std::string& value) {
     if (GetProperty(name, "") != value) android::base::SetProperty(name, value);
 }
@@ -31,7 +33,10 @@ std::optional<int> fixedCapOf(const std::vector<std::unique_ptr<ChargeLimiter>>&
 
 }  // namespace
 
-Controller::Controller() : tuning_(!GetBoolProperty(kBatteryTunedProp, false)) {}
+Controller::Controller() : tuning_(!GetBoolProperty(kBatteryTunedProp, false)) {
+    // intel_pstate's HWP boost raises the clock on every wake up: off while saving.
+    cpuSavings_.emplace_back("hwp dynamic boost", kHwpDynamicBoost);
+}
 
 void Controller::update(bool devicesChanged) {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -41,6 +46,7 @@ void Controller::update(bool devicesChanged) {
     updateChargeLimit();
     updateTurbo();
     updateCStates();
+    updateCpuSavings();
     updateFanCurve(profileApplied || devicesChanged);
     updatePowerLimits();
 }
@@ -49,7 +55,9 @@ void Controller::setLowPower(bool enabled) {
     std::lock_guard<std::mutex> lock(mutex_);
     LOG(INFO) << "battery saver " << (enabled ? "on" : "off");
     lowPower_ = enabled;
-    updateFanCurve(updateProfile(false));
+    const bool profileApplied = updateProfile(false);
+    updateCpuSavings();
+    updateFanCurve(profileApplied);
 }
 
 bool Controller::canSave() {
@@ -132,6 +140,13 @@ void Controller::updateCStates() {
     if (appliedCStates_ == target || (!appliedCStates_ && target == CStates::kAll)) return;
     applyCStates(target);
     appliedCStates_ = target;
+}
+
+void Controller::updateCpuSavings() {
+    // Power saver, and the balanced profile on battery; the others get the kernel's value back.
+    const bool saving = appliedProfile_ == Profile::kSaving ||
+                        (appliedProfile_ == Profile::kBalanced && isOnBattery());
+    for (SavedKnob& knob : cpuSavings_) knob.apply(saving);
 }
 
 void Controller::updateFanCurve(bool force) {

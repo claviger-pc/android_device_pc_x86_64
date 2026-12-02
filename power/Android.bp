@@ -15,6 +15,7 @@ cc_binary {
         "PowerLimits.cpp",
         "PowerSupply.cpp",
         "Profiles.cpp",
+        "SavedKnob.cpp",
         "Sysfs.cpp",
         "Watchers.cpp",
         "main.cpp",

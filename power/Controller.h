@@ -9,6 +9,7 @@
 #include "FanCurve.h"
 #include "PowerLimits.h"
 #include "Profiles.h"
+#include "SavedKnob.h"
 
 #include <array>
 
@@ -81,6 +82,7 @@ class Controller {
     void updateChargeLimit();
     void updateTurbo();
     void updateCStates();
+    void updateCpuSavings();
     void updateFanCurve(bool force);
     void updatePowerLimits();
     void publishPowerLimits();
@@ -99,6 +101,7 @@ class Controller {
     std::string appliedPowerLimits_;
     std::unique_ptr<PowerLimitControl> powerLimits_;
     DeviceTuning tuning_;
+    std::vector<SavedKnob> cpuSavings_;
 };
 
 }  // namespace pc::power
