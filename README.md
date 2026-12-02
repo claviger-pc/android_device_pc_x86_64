@@ -612,6 +612,7 @@ every `power_supply` uevent:
 | `/sys/module/snd_hda_intel/parameters/power_save`, `power_save_controller` | `1`, `Y` |
 | `/sys/bus/pci/devices/*/power/control` | `auto` |
 | `/sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost` | `0` in the `saving` profile and the `balanced` profile on battery; the value found at start in the others (never turned on if it was off). Ideas from the CapivaOS phase 1 policy package shared on Reddit |
+| `/sys/devices/system/cpu/cpuidle/intel_c1_demotion` (intel_idle, CPUs that support it) | same as above: `0` while saving, the value found at start otherwise |
 
 On AC each knob gets back the value it had before (the kernel's), so a PC that never runs on battery
 is never touched. If the HAL restarts while on battery, AC gets `default`, `on`, `max_performance`,

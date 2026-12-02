@@ -16,6 +16,8 @@ namespace {
 using android::base::GetBoolProperty;
 using android::base::GetProperty;
 
+// intel_idle's switch, present only on CPUs whose idle table says c1_demotion_supported.
+constexpr char kC1Demotion[] = "/sys/devices/system/cpu/cpuidle/intel_c1_demotion";
 constexpr char kHwpDynamicBoost[] = "/sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost";
 
 void setIfChanged(const char* name, const std::string& value) {
@@ -36,6 +38,9 @@ std::optional<int> fixedCapOf(const std::vector<std::unique_ptr<ChargeLimiter>>&
 Controller::Controller() : tuning_(!GetBoolProperty(kBatteryTunedProp, false)) {
     // intel_pstate's HWP boost raises the clock on every wake up: off while saving.
     cpuSavings_.emplace_back("hwp dynamic boost", kHwpDynamicBoost);
+    // C1 demotion lets the hardware turn a deep sleep request into C1: off while saving, so the
+    // deep states are honored.
+    cpuSavings_.emplace_back("C1 demotion", kC1Demotion);
 }
 
 void Controller::update(bool devicesChanged) {
