@@ -41,6 +41,8 @@
   <project path="packages/apps/PcFiles" name="android_packages_apps_PcFiles" remote="pc" revision="lineage-24.0" />
   <project path="packages/apps/PcPrint" name="android_packages_apps_PcPrint" remote="pc" revision="lineage-24.0" />
   <project path="packages/apps/PcDisks" name="android_packages_apps_PcDisks" remote="pc" revision="lineage-24.0" />
+  <project path="packages/apps/PcAdBlock" name="android_packages_apps_PcAdBlock" remote="pc" revision="lineage-24.0" />
+  <project path="packages/apps/PcRoot" name="android_packages_apps_PcRoot" remote="pc" revision="lineage-24.0" />
   <project path="packages/apps/PcClipboard" name="android_packages_apps_PcClipboard" remote="pc" revision="lineage-24.0" />
   <project path="packages/apps/PcLogin" name="android_packages_apps_PcLogin" remote="pc" revision="lineage-24.0" />
   <!-- Linux containers: the Terminal app and pc-containerd. -->

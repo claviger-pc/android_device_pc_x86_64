@@ -278,6 +278,13 @@ PRODUCT_PACKAGES += \
     PcDisks \
     PcRemote
 
+# Ad blocking (packages/apps/PcAdBlock: block lists the person adds, hosts file bound over /system/etc/hosts)
+# and root access (packages/apps/PcRoot: the root manager, pc-rootd and su; off until switched on in
+# Settings > System > Root access). Their interface is in Settings.
+PRODUCT_PACKAGES += \
+    PcAdBlock \
+    PcRoot
+
 # ARM (arm64) apps through Google's libndk_translation native bridge. Proprietary, so it lives in the
 # local vendor/pc-ndk-local (never pushed): builds without it simply have no ARM translation.
 $(call inherit-product-if-exists, vendor/pc-ndk-local/ndk_translation.mk)

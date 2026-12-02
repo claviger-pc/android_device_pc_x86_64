@@ -69,6 +69,8 @@ two that live outside the Android tree).
 | [PcPrint](https://github.com/mateusseiboth/android_packages_apps_PcPrint) | **Printers and scanners**: prints to network and USB printers without drivers, scans with eSCL scanners. |
 | [PcDisks](https://github.com/mateusseiboth/android_packages_apps_PcDisks) | **Disks**: partitions, mounting, formatting, labels and disk health. |
 | [PcRemote](https://github.com/mateusseiboth/android_packages_apps_PcRemote) | **Remote desktop**: lets another computer connect to this one by RDP, switched on in Settings. |
+| [PcAdBlock](https://github.com/mateusseiboth/android_packages_apps_PcAdBlock) | **Ad blocking** for every app, from block lists you add by URL (Settings > Network & internet). |
+| [PcRoot](https://github.com/mateusseiboth/android_packages_apps_PcRoot) | **Root access**, off by default: `su`, the root service and a root manager (Settings > System > Root access). |
 | [PcClipboard](https://github.com/mateusseiboth/android_packages_apps_PcClipboard) | Clipboard history: texts, images and links copied recently, one click away in the status bar. |
 | [PcTaskManager](https://github.com/mateusseiboth/android_packages_apps_PcTaskManager) | **Task manager**: what is running, how much CPU and memory it uses, a way to end an app, and the wakelocks that keep the PC awake. |
 | [PcDiagnostics](https://github.com/mateusseiboth/android_packages_apps_PcDiagnostics) | **Diagnostics**: live CPU, memory, storage, GPU (Intel and AMD), CPU idle states, battery (power and temperature) and network readings, and testers for the keyboard, touchpad, speakers, microphone, camera and more. In the Google apps edition it also has a Google certification page with the device ID (GSF) to register for the Play Store. |
@@ -631,6 +633,26 @@ control exists), `vendor.pc.power.pl1` and `.pl2` (`min,max` in watts), `.pl1_fi
 separated, empty without EPP or platform profile), `vendor.pc.power.charge_limit` (`1` when a limit can
 be set) and `vendor.pc.power.charge_limit_fixed` (the fixed cap, when that is all there is). SELinux:
 `pc_power_settings_prop` (system_ext public, set by `system_app`) and `vendor_pc_power_prop` (vendor).
+
+## Ad blocking
+
+Settings > Network & internet > Ad blocking blocks ad and tracker domains in every app, from the block lists you
+add by URL (hosts files such as StevenBlack's, plain domain lists), minus your allowed domains, plus your own.
+Lists update once a day and with Update now. The system app PcAdBlock downloads and merges them into a hosts
+file, and a root init service binds it over `/system/etc/hosts`; the system resolver reads that file before
+it asks any DNS server, so it also works with Private DNS on. It does not cover apps with their own DNS over
+HTTPS (Chrome's Secure DNS, Firefox), a VPN that resolves names remotely, or per-app rules. The network manager
+can add rules for every app in `/data/misc/pc-dnsfilter/app-rules.json`
+(`{"version":1,"rules":[{"uid":-1,"domain":"example.com","action":"block"}]}`; rules for a single uid are ignored,
+a hosts file cannot tell the apps apart). Details: packages/apps/PcAdBlock/README.md.
+
+## Root access
+
+Off by default. Settings > System > Root access (shown while Developer options are on) turns on `su` for apps; each
+app then needs your approval in a prompt, remembered in the Root manager app, which also lists the apps that asked
+and a log of root use. Turning the switch off refuses every new `su` at once. Our own `su` and root service
+were chosen over KernelSU, which has no support for a non-GKI x86_64 7.x kernel. Details:
+packages/apps/PcRoot/README.md.
 
 ## Desktop
 
